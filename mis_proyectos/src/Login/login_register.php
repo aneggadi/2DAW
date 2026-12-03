@@ -5,15 +5,15 @@
     if(isset($_POST['register'])){
         $name = $_POST['name'];
         $email = $_POST['email'];
-        $password = password_hash($_POST['name'], PASSWORD_DEFAULT);
-        $role = $_POST['role'];
+        $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+        $rol = $_POST['rol'];
         
-        $checkEmail = $conn->query("SELECT email From users WHERE email = '$email'");
+        $checkEmail = $conn->query("SELECT email From Usuarios WHERE email = '$email'");
         if($checkEmail->num_rows > 0){
             $_SESSION['register_error'] = 'Email ya registrado';
             $_SESSION['active_form'] = 'register';
         }else{
-            $conn->query("INSERT INTO users (name, email, password, role) VALUES ('$name', '$email', '$password', '$role')");
+            $conn->query("INSERT INTO Usuarios (name, email, password, rol) VALUES ('$name', '$email', '$password', '$rol')");
         }
 
         header("Location: index.php");
@@ -24,14 +24,14 @@
         $email = $_POST['email'];
         $password = $_POST['password'];
 
-        $result = $conn->query("SELECT * FROM users WHERE email = '$email'");
+        $result = $conn->query("SELECT * FROM Usuarios WHERE email = '$email'");
         if($result->num_rows > 0){
             $user = $result->fetch_assoc();
             if(password_verify($password, $user['password'])){
                 $_SESSION['name'] = $user['name'];
                 $_SESSION['email'] = $user['email'];
 
-                if ($user['role'] === 'admin'){
+                if ($user['rol'] === 'admin'){
                     header("Location: admin_page.php");
                 }else {
                     header("Location: user_page.php");
