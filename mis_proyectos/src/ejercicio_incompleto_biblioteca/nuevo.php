@@ -9,13 +9,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $autor  = trim($_POST['autor']  ?? '');
 
     if ($titulo !== '' && $autor !== '') {
-        // TODO 5: INSERT INTO libros (titulo, autor) VALUES (?, ?)
+        // TODO 5: INSERT INTO libros (titulo, autor) VALUES (?, ?).
+        $conexion->query("INSERT INTO libros (titulo, autor) VALUES ('$titulo',' $autor')");
         // $stmt = $conexion->prepare(...);
         // $stmt->bind_param('ss', $titulo, $autor);
         // $stmt->execute();
 
         // Redirigir con header + exit
         // header('Location: index.php'); exit;
+        header('Location: index.php');
+        exit();
     }
 }
 ?>
