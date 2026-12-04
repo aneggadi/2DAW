@@ -1,5 +1,8 @@
-Biblioteca simplificada
-Paso 0 — Base de datos (ejecutar una vez en phpMyAdmin)
+# Biblioteca simplificada
+
+## Paso 0 — Base de datos (ejecutar una vez en phpMyAdmin)
+
+```sql
 // -----------------------------------
 CREATE DATABASE IF NOT EXISTS biblioteca
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -19,13 +22,13 @@ INSERT INTO libros (titulo, autor) VALUES
 ('1984',                 'George Orwell'),
 ('El Quijote',           'Cervantes'),
 ('Fahrenheit 451',       'Ray Bradbury');
+```
 
+---
 
+## Archivo 1: `db.php` — TODO 1
 
-
-
-Archivo 1: db.php — TODO 1
-
+```php
 <?php
 // ============================================================
 // db.php — Conexión a la base de datos
@@ -40,14 +43,13 @@ $conexion = null;   // ← sustituye esta línea
 // if ($conexion->connect_error) {
 //     die('Error: ' . $conexion->connect_error);
 // }
+```
 
+---
 
+## 📄 Archivo 2: `index.php` — Listado + búsqueda + borrar + prestar/devolver
 
-
-
-
-📄 Archivo 2: index.php — Listado + búsqueda + borrar + prestar/devolver
-
+```php
 <?php
 require 'db.php';
 ?>
@@ -163,12 +165,13 @@ if (isset($_GET['borrar'])) {
 
 </body>
 </html>
+```
 
+---
 
+## Archivo 3: `nuevo.php` — Formulario de alta
 
-
-Archivo 3: nuevo.php — Formulario de alta
-php
+```php
 <?php
 require 'db.php';
 
@@ -212,14 +215,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </form>
 </body>
 </html>
+```
 
-Los 8 TODOs a rellenar:
-#	Dónde	    Qué
-1	db.php	    Conectar con new mysqli()
-2	index.php	SELECT de todos los libros (+ LIKE si búsqueda)
-3a	index.php	UPDATE para prestar (disponible=0)
-3b	index.php	UPDATE para devolver (disponible=1)
-4	index.php	DELETE para borrar
-5	nuevo.php	INSERT de nuevo libro
-(extra)	index.php	Redirigir con header() tras cada cambio
+---
+
+## Los 8 TODOs a rellenar:
+
+| # | Dónde | Qué |
+| :--- | :--- | :--- |
+| 1 | `db.php` | Conectar con `new mysqli()` |
+| 2 | `index.php` | `SELECT` de todos los libros (+ `LIKE` si búsqueda) |
+| 3a | `index.php` | `UPDATE` para prestar (`disponible=0`) |
+| 3b | `index.php` | `UPDATE` para devolver (`disponible=1`) |
+| 4 | `index.php` | `DELETE` para borrar |
+| 5 | `nuevo.php` | `INSERT` de nuevo libro |
+| (extra) | `index.php` | Redirigir con `header()` tras cada cambio |
+
 Los huecos 3a, 3b, 4 y 5 están en el mismo sitio → se pueden hacer rápido.
