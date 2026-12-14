@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 4 - Ordenador y Componentes</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <h1>Ejercicio 4: Ordenador y Componentes (Composición)</h1>
+            <nav class="nav-links">
+                <a href="index.html">Inicio</a>
+                <a href="ejercicio1.html">Ejercicio 1</a>
+                <a href="ejercicio2.html">Ejercicio 2</a>
+                <a href="ejercicio3.html">Ejercicio 3</a>
+                <a href="ejercicio4.html" class="active">Ejercicio 4</a>
+                <a href="ejercicio5.html">Ejercicio 5</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="grid">
+            <section class="card">
+                <h2>Agregar componente</h2>
+                <form id="form-componente">
+                    <div class="form-group">
+                        <label for="comp-tipo">Tipo</label>
+                        <input type="text" id="comp-tipo" placeholder="Ej: RAM, CPU, GPU, SSD" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="comp-marca">Marca</label>
+                        <input type="text" id="comp-marca" placeholder="Ej: Corsair" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="comp-modelo">Modelo</label>
+                        <input type="text" id="comp-modelo" placeholder="Ej: Vengeance 16GB" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="comp-precio">Precio (€)</label>
+                        <input type="number" id="comp-precio" step="0.01" min="0.01" placeholder="69.99" required>
+                    </div>
+                    <button type="submit" class="success">agregarComponente()</button>
+                </form>
+
+                <hr style="border-color: var(--border); margin: 1rem 0;">
+
+                <div class="form-group">
+                    <label for="filtro-tipo">Filtrar por tipo</label>
+                    <input type="text" id="filtro-tipo" placeholder="Ej: RAM">
+                </div>
+                <div class="btn-row">
+                    <button id="btn-filtrar" class="secondary">mostrarComponentesPorTipo()</button>
+                    <button id="btn-mostrar-todos" class="secondary">mostrarComponentes()</button>
+                    <button id="btn-precio">calcularPrecio()</button>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Ordenador actual</h2>
+                <div id="lista-componentes"></div>
+                <div class="status-box" id="precio-total"></div>
+            </section>
+        </div>
+
+        <section class="console-panel">
+            <div class="console-header">
+                <h2>Salida de consola (ejercicio4.js)</h2>
+                <button id="btn-limpiar-consola" class="secondary">Limpiar consola</button>
+            </div>
+            <pre id="consola-salida"></pre>
+        </section>
+    </main>
+
+    <script src="consola.js"></script>
+    <script src="../Practica3.3/ejercicio4.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const pc = new Ordenador();
+            pc.agregarComponente("CPU", "Intel", "Core i5-14600K", 295.00);
+            pc.agregarComponente("RAM", "Kingston", "Fury Beast 16GB", 58.90);
+            pc.agregarComponente("SSD", "WD", "Black SN850X 1TB", 94.50);
+
+            const contLista = document.getElementById("lista-componentes");
+            const contPrecio = document.getElementById("precio-total");
+            const form = document.getElementById("form-componente");
+
+            function renderOrdenador() {
+                if (pc.componentes.length === 0) {
+                    contLista.innerHTML = "<p>No hay componentes.</p>";
+                } else {
+                    const filas = pc.componentes
+                        .map((c) => `<tr><td>${c.tipo}</td><td>${c.marca}</td><td>${c.modelo}</td><td>${c.precio.toFixed(2)}€</td></tr>`)
+                        .join("");
+                    contLista.innerHTML = `<table><thead><tr><th>Tipo</th><th>Marca</th><th>Modelo</th><th>Precio</th></tr></thead><tbody>${filas}</tbody></table>`;
+                }
+                const total = pc.componentes.reduce((acc, c) => acc + c.precio, 0);
+                contPrecio.innerHTML = `Precio total: <strong>${total.toFixed(2)}€</strong>`;
+            }
+
+            form.addEventListener("submit", (evt) => {
+                evt.preventDefault();
+                const tipo = document.getElementById("comp-tipo").value.trim();
+                const marca = document.getElementById("comp-marca").value.trim();
+                const modelo = document.getElementById("comp-modelo").value.trim();
+                const precio = Number(document.getElementById("comp-precio").value);
+
+                pc.agregarComponente(tipo, marca, modelo, precio);
+                console.log(`Componente añadido: ${tipo} | ${marca} ${modelo} | ${precio.toFixed(2)}€`);
+                form.reset();
+                renderOrdenador();
+            });
+
+            document.getElementById("btn-filtrar").addEventListener("click", () => {
+                const tipo = document.getElementById("filtro-tipo").value.trim();
+                if (!tipo) {
+                    console.log("Introduce un tipo para filtrar.");
+                    return;
+                }
+                pc.mostrarComponentesPorTipo(tipo);
+            });
+
+            document.getElementById("btn-mostrar-todos").addEventListener("click", () => {
+                pc.mostrarComponentes();
+            });
+
+            document.getElementById("btn-precio").addEventListener("click", () => {
+                pc.calcularPrecio();
+            });
+
+            renderOrdenador();
+        });
+    </script>
+</body>
+</html>

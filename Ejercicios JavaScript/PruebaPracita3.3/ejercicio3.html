@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 3 - Videojuego</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <h1>Ejercicio 3: Personajes de Videojuego (Herencia)</h1>
+            <nav class="nav-links">
+                <a href="index.html">Inicio</a>
+                <a href="ejercicio1.html">Ejercicio 1</a>
+                <a href="ejercicio2.html">Ejercicio 2</a>
+                <a href="ejercicio3.html" class="active">Ejercicio 3</a>
+                <a href="ejercicio4.html">Ejercicio 4</a>
+                <a href="ejercicio5.html">Ejercicio 5</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="grid">
+            <section class="card">
+                <h2>Guerrero</h2>
+                <div class="status-box" id="estado-guerrero"></div>
+                <div class="btn-row">
+                    <button id="btn-guerrero-atacar" class="danger">Atacar a Mago</button>
+                    <button id="btn-guerrero-curar" class="success">Curar (+20)</button>
+                    <button id="btn-guerrero-nivel">Subir nivel</button>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Mago</h2>
+                <div class="status-box" id="estado-mago"></div>
+                <div class="btn-row">
+                    <button id="btn-mago-hechizo" class="danger">Lanzar hechizo a Guerrero</button>
+                    <button id="btn-mago-curar" class="success">Curar (+20)</button>
+                    <button id="btn-mago-mana">Recuperar maná (+25)</button>
+                    <button id="btn-mago-nivel" class="secondary">Subir nivel</button>
+                </div>
+            </section>
+        </div>
+
+        <section class="console-panel">
+            <div class="console-header">
+                <h2>Salida de consola (ejercicio3.js)</h2>
+                <button id="btn-limpiar-consola" class="secondary">Limpiar consola</button>
+            </div>
+            <pre id="consola-salida"></pre>
+        </section>
+    </main>
+
+    <script src="consola.js"></script>
+    <script src="../Practica3.3/ejercicio3.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const pGuerrero = new Guerrero("Aragorn", 100, 1, 15);
+            const pMago = new Mago("Gandalf", 100, 1);
+
+            const boxGuerrero = document.getElementById("estado-guerrero");
+            const boxMago = document.getElementById("estado-mago");
+
+            function renderPersonajes() {
+                const badgeG = pGuerrero.vivo
+                    ? '<span class="badge badge-ok">Vivo</span>'
+                    : '<span class="badge badge-ko">Derrotado</span>';
+                const badgeM = pMago.vivo
+                    ? '<span class="badge badge-ok">Vivo</span>'
+                    : '<span class="badge badge-ko">Derrotado</span>';
+
+                boxGuerrero.innerHTML = `
+                    <strong>${pGuerrero.nombre}</strong> ${badgeG} · Nivel ${pGuerrero.nivel} · Fuerza ${pGuerrero.fuerza}
+                    <div>Vida: ${pGuerrero.vida}/100</div>
+                    <div class="progress-track"><div class="progress-fill" style="width:${pGuerrero.vida}%"></div></div>
+                `;
+
+                boxMago.innerHTML = `
+                    <strong>${pMago.nombre}</strong> ${badgeM} · Nivel ${pMago.nivel}
+                    <div>Vida: ${pMago.vida}/100</div>
+                    <div class="progress-track"><div class="progress-fill" style="width:${pMago.vida}%"></div></div>
+                    <div>Maná: ${pMago.mana}/100</div>
+                    <div class="progress-track"><div class="progress-fill mana" style="width:${pMago.mana}%"></div></div>
+                `;
+            }
+
+            document.getElementById("btn-guerrero-atacar").addEventListener("click", () => {
+                pGuerrero.atacar(pMago);
+                pMago.mostrarEstado();
+                renderPersonajes();
+            });
+            document.getElementById("btn-guerrero-curar").addEventListener("click", () => {
+                pGuerrero.curar(20);
+                pGuerrero.mostrarEstado();
+                renderPersonajes();
+            });
+            document.getElementById("btn-guerrero-nivel").addEventListener("click", () => {
+                pGuerrero.subirNivel();
+                pGuerrero.mostrarEstado();
+                renderPersonajes();
+            });
+
+            document.getElementById("btn-mago-hechizo").addEventListener("click", () => {
+                pMago.lanzarHechizo(pGuerrero);
+                pGuerrero.mostrarEstado();
+                renderPersonajes();
+            });
+            document.getElementById("btn-mago-curar").addEventListener("click", () => {
+                pMago.curar(20);
+                pMago.mostrarEstado();
+                renderPersonajes();
+            });
+            document.getElementById("btn-mago-mana").addEventListener("click", () => {
+                pMago.recuperarMana(25);
+                console.log(`${pMago.nombre} recupera maná. Maná actual: ${pMago.mana}/100`);
+                renderPersonajes();
+            });
+            document.getElementById("btn-mago-nivel").addEventListener("click", () => {
+                pMago.subirNivel();
+                pMago.mostrarEstado();
+                renderPersonajes();
+            });
+
+            renderPersonajes();
+        });
+    </script>
+</body>
+</html>

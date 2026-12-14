@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 2 - Cuentas Bancarias</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <h1>Ejercicio 2: Cuentas Bancarias (Herencia)</h1>
+            <nav class="nav-links">
+                <a href="index.html">Inicio</a>
+                <a href="ejercicio1.html">Ejercicio 1</a>
+                <a href="ejercicio2.html" class="active">Ejercicio 2</a>
+                <a href="ejercicio3.html">Ejercicio 3</a>
+                <a href="ejercicio4.html">Ejercicio 4</a>
+                <a href="ejercicio5.html">Ejercicio 5</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="grid">
+            <section class="card">
+                <h2>Estado de cuentas</h2>
+                <div id="resumen-cuentas"></div>
+            </section>
+
+            <section class="card">
+                <h2>Operar sobre cuenta</h2>
+                <div class="form-group">
+                    <label for="cuenta-origen">Cuenta</label>
+                    <select id="cuenta-origen">
+                        <option value="0">Base (Lucía)</option>
+                        <option value="1">Ahorro (Carlos - 5% interés)</option>
+                        <option value="2">Corriente (Elena - 2.5€ comisión)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cantidad-op">Cantidad (€)</label>
+                    <input type="number" id="cantidad-op" value="100" step="0.5">
+                </div>
+                <div class="form-group">
+                    <label for="cuenta-destino">Cuenta destino (para transferir)</label>
+                    <select id="cuenta-destino">
+                        <option value="0">Base (Lucía)</option>
+                        <option value="1" selected>Ahorro (Carlos)</option>
+                        <option value="2">Corriente (Elena)</option>
+                    </select>
+                </div>
+                <div class="btn-row">
+                    <button id="btn-ingresar" class="success">Ingresar</button>
+                    <button id="btn-retirar" class="danger">Retirar</button>
+                    <button id="btn-transferir">Transferir</button>
+                    <button id="btn-intereses" class="secondary">Aplicar intereses (Ahorro)</button>
+                </div>
+            </section>
+        </div>
+
+        <section class="console-panel">
+            <div class="console-header">
+                <h2>Salida de consola (ejercicio2.js)</h2>
+                <button id="btn-limpiar-consola" class="secondary">Limpiar consola</button>
+            </div>
+            <pre id="consola-salida"></pre>
+        </section>
+    </main>
+
+    <script src="consola.js"></script>
+    <script src="../Practica3.3/ejercicio2.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const cuentas = [
+                new CuentaBancaria("Lucía", 500),
+                new CuentaAhorro("Carlos", 1000, 5),
+                new CuentaCorriente("Elena", 800, 2.5)
+            ];
+
+            const resumen = document.getElementById("resumen-cuentas");
+            const selOrigen = document.getElementById("cuenta-origen");
+            const selDestino = document.getElementById("cuenta-destino");
+            const inputCantidad = document.getElementById("cantidad-op");
+
+            function renderCuentas() {
+                resumen.innerHTML = cuentas
+                    .map((c) => {
+                        let extra = "Cuenta Base";
+                        if (c instanceof CuentaAhorro) extra = `Ahorro (${c.interes}% interés)`;
+                        if (c instanceof CuentaCorriente) extra = `Corriente (${c.comision}€ comisión)`;
+                        return `<div class="status-box"><strong>${c.titular}</strong> · ${extra}<br>Saldo actual: <strong>${c.consultarSaldo().toFixed(2)}€</strong></div>`;
+                    })
+                    .join("");
+            }
+
+            document.getElementById("btn-ingresar").addEventListener("click", () => {
+                const cuenta = cuentas[Number(selOrigen.value)];
+                const cantidad = Number(inputCantidad.value);
+                if (cuenta.ingresar(cantidad)) {
+                    console.log(`Ingreso de ${cantidad}€ en ${cuenta.titular}. Saldo: ${cuenta.consultarSaldo().toFixed(2)}€`);
+                }
+                renderCuentas();
+            });
+
+            document.getElementById("btn-retirar").addEventListener("click", () => {
+                const cuenta = cuentas[Number(selOrigen.value)];
+                const cantidad = Number(inputCantidad.value);
+                if (cuenta.retirar(cantidad)) {
+                    console.log(`Retirada de ${cantidad}€ en ${cuenta.titular}. Saldo: ${cuenta.consultarSaldo().toFixed(2)}€`);
+                }
+                renderCuentas();
+            });
+
+            document.getElementById("btn-transferir").addEventListener("click", () => {
+                const origen = cuentas[Number(selOrigen.value)];
+                const destino = cuentas[Number(selDestino.value)];
+                const cantidad = Number(inputCantidad.value);
+                if (origen === destino) {
+                    console.log("Error: Elige una cuenta destino distinta a la de origen.");
+                    return;
+                }
+                origen.transferir(destino, cantidad);
+                renderCuentas();
+            });
+
+            document.getElementById("btn-intereses").addEventListener("click", () => {
+                cuentas[1].aplicarIntereses();
+                renderCuentas();
+            });
+
+            renderCuentas();
+        });
+    </script>
+</body>
+</html>

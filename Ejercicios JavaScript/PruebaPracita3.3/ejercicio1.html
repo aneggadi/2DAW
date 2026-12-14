@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 1 - Vehículos</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <h1>Ejercicio 1: Vehículos (Herencia)</h1>
+            <nav class="nav-links">
+                <a href="index.html">Inicio</a>
+                <a href="ejercicio1.html" class="active">Ejercicio 1</a>
+                <a href="ejercicio2.html">Ejercicio 2</a>
+                <a href="ejercicio3.html">Ejercicio 3</a>
+                <a href="ejercicio4.html">Ejercicio 4</a>
+                <a href="ejercicio5.html">Ejercicio 5</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="grid">
+            <section class="card">
+                <h2>Coche</h2>
+                <div class="status-box" id="info-coche"></div>
+                <div class="btn-row">
+                    <button id="btn-coche-acelerar" class="success">Acelerar (+10)</button>
+                    <button id="btn-coche-frenar" class="danger">Frenar (-10)</button>
+                    <button id="btn-coche-info" class="secondary">mostrarInformacion()</button>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Moto</h2>
+                <div class="status-box" id="info-moto"></div>
+                <div class="btn-row">
+                    <button id="btn-moto-acelerar" class="success">Acelerar (+10)</button>
+                    <button id="btn-moto-frenar" class="danger">Frenar (-10)</button>
+                    <button id="btn-moto-info" class="secondary">mostrarInformacion()</button>
+                </div>
+            </section>
+        </div>
+
+        <section class="console-panel">
+            <div class="console-header">
+                <h2>Salida de consola (ejercicio1.js)</h2>
+                <button id="btn-limpiar-consola" class="secondary">Limpiar consola</button>
+            </div>
+            <pre id="consola-salida"></pre>
+        </section>
+    </main>
+
+    <script src="consola.js"></script>
+    <script src="../Practica3.3/ejercicio1.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const miCoche = new Coche("Seat", "León", 5);
+            const miMoto = new Moto("Kawasaki", "Z900", 948);
+
+            const infoCoche = document.getElementById("info-coche");
+            const infoMoto = document.getElementById("info-moto");
+
+            function actualizarVista() {
+                infoCoche.innerHTML = `<strong>${miCoche.marca} ${miCoche.modelo}</strong> · Puertas: ${miCoche.numeroPuertas} · Velocidad: <strong>${miCoche.velocidad} km/h</strong>`;
+                infoMoto.innerHTML = `<strong>${miMoto.marca} ${miMoto.modelo}</strong> · Cilindrada: ${miMoto.cilindrada} cc · Velocidad: <strong>${miMoto.velocidad} km/h</strong>`;
+            }
+
+            document.getElementById("btn-coche-acelerar").addEventListener("click", () => {
+                miCoche.acelerar();
+                miCoche.mostrarInformacion();
+                actualizarVista();
+            });
+            document.getElementById("btn-coche-frenar").addEventListener("click", () => {
+                miCoche.frenar();
+                miCoche.mostrarInformacion();
+                actualizarVista();
+            });
+            document.getElementById("btn-coche-info").addEventListener("click", () => {
+                miCoche.mostrarInformacion();
+            });
+
+            document.getElementById("btn-moto-acelerar").addEventListener("click", () => {
+                miMoto.acelerar();
+                miMoto.mostrarInformacion();
+                actualizarVista();
+            });
+            document.getElementById("btn-moto-frenar").addEventListener("click", () => {
+                miMoto.frenar();
+                miMoto.mostrarInformacion();
+                actualizarVista();
+            });
+            document.getElementById("btn-moto-info").addEventListener("click", () => {
+                miMoto.mostrarInformacion();
+            });
+
+            actualizarVista();
+        });
+    </script>
+</body>
+</html>

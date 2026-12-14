@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 5 - Equipos y Jugadores</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <h1>Ejercicio 5: Equipos y Jugadores (Agregación)</h1>
+            <nav class="nav-links">
+                <a href="index.html">Inicio</a>
+                <a href="ejercicio1.html">Ejercicio 1</a>
+                <a href="ejercicio2.html">Ejercicio 2</a>
+                <a href="ejercicio3.html">Ejercicio 3</a>
+                <a href="ejercicio4.html">Ejercicio 4</a>
+                <a href="ejercicio5.html" class="active">Ejercicio 5</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card" style="margin-bottom: 1.25rem;">
+            <h2>Simulación de partido</h2>
+            <div class="btn-row">
+                <button id="btn-jugar" class="success">Jugar partido (Atlético JS vs Real DOM)</button>
+                <button id="btn-recuperar-todos" class="secondary">Recuperar lesionados</button>
+                <button id="btn-plantillas" class="secondary">mostrarPlantilla() en consola</button>
+            </div>
+        </section>
+
+        <div class="grid">
+            <section class="card">
+                <h2>Atlético JS</h2>
+                <div class="status-box" id="stats-a"></div>
+                <div id="plantilla-a"></div>
+            </section>
+
+            <section class="card">
+                <h2>Real DOM</h2>
+                <div class="status-box" id="stats-b"></div>
+                <div id="plantilla-b"></div>
+            </section>
+        </div>
+
+        <section class="card" style="margin-bottom: 1.25rem;">
+            <h2>Gestionar plantilla</h2>
+            <form id="form-jugador" class="grid" style="margin-bottom: 0;">
+                <div class="form-group">
+                    <label for="jug-equipo">Equipo</label>
+                    <select id="jug-equipo">
+                        <option value="A">Atlético JS</option>
+                        <option value="B">Real DOM</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="jug-nombre">Nombre</label>
+                    <input type="text" id="jug-nombre" placeholder="Ej: Laura" required>
+                </div>
+                <div class="form-group">
+                    <label for="jug-posicion">Posición</label>
+                    <input type="text" id="jug-posicion" placeholder="Ej: Defensa" required>
+                </div>
+                <div class="form-group">
+                    <label for="jug-numero">Dorsal</label>
+                    <input type="number" id="jug-numero" min="1" max="99" required>
+                </div>
+                <div class="form-group">
+                    <label for="jug-puntuacion">Puntuación</label>
+                    <input type="number" id="jug-puntuacion" min="1" max="100" value="85" required>
+                </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                    <button type="submit">agregarJugador()</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="console-panel">
+            <div class="console-header">
+                <h2>Salida de consola (ejercicio5.js)</h2>
+                <button id="btn-limpiar-consola" class="secondary">Limpiar consola</button>
+            </div>
+            <pre id="consola-salida"></pre>
+        </section>
+    </main>
+
+    <script src="consola.js"></script>
+    <script src="../Practica3.3/ejercicio5.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const local = new Equipo("Atlético JS");
+            const visitante = new Equipo("Real DOM");
+
+            local.agregarJugador(new Jugador("Carlos", "Portero", 1, 82));
+            local.agregarJugador(new Jugador("Marcos", "Defensa", 4, 80));
+            local.agregarJugador(new Jugador("Lucía", "Centrocampista", 8, 88));
+            local.agregarJugador(new Jugador("Sofía", "Delantera", 9, 90));
+
+            visitante.agregarJugador(new Jugador("David", "Portero", 1, 80));
+            visitante.agregarJugador(new Jugador("Elena", "Defensa", 5, 84));
+            visitante.agregarJugador(new Jugador("Pablo", "Centrocampista", 10, 87));
+            visitante.agregarJugador(new Jugador("Marta", "Delantera", 11, 86));
+
+            function renderEquipo(equipo, statsId, tablaId) {
+                document.getElementById(statsId).innerHTML = `
+                    Ganados: <strong>${equipo.partidosGanados}</strong> ·
+                    Empatados: <strong>${equipo.partidosEmpatados}</strong> ·
+                    Perdidos: <strong>${equipo.partidosPerdidos}</strong> ·
+                    Sanos: <strong>${equipo.listaJugadoresSanos().length}/${equipo.jugadores.length}</strong>
+                `;
+
+                const filas = equipo.jugadores
+                    .map((j) => {
+                        const badge = j.estado
+                            ? '<span class="badge badge-ok">Sano</span>'
+                            : '<span class="badge badge-ko">Lesionado</span>';
+                        return `
+                            <tr>
+                                <td>#${j.numero}</td>
+                                <td>${j.nombre} (${j.posicion})</td>
+                                <td>${j.puntuacion}</td>
+                                <td>${j.partidosJugados}</td>
+                                <td>${badge}</td>
+                                <td><button type="button" class="danger btn-eliminar" data-equipo="${equipo === local ? "A" : "B"}" data-numero="${j.numero}">Quitar</button></td>
+                            </tr>
+                        `;
+                    })
+                    .join("");
+
+                document.getElementById(tablaId).innerHTML = `
+                    <table>
+                        <thead><tr><th>#</th><th>Jugador</th><th>Pts</th><th>PJ</th><th>Estado</th><th></th></tr></thead>
+                        <tbody>${filas}</tbody>
+                    </table>
+                `;
+            }
+
+            function renderTodo() {
+                renderEquipo(local, "stats-a", "plantilla-a");
+                renderEquipo(visitante, "stats-b", "plantilla-b");
+
+                document.querySelectorAll(".btn-eliminar").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const eq = btn.dataset.equipo === "A" ? local : visitante;
+                        eq.eliminarJugador(Number(btn.dataset.numero));
+                        renderTodo();
+                    });
+                });
+            }
+
+            document.getElementById("btn-jugar").addEventListener("click", () => {
+                local.jugarPartido(visitante);
+                renderTodo();
+            });
+
+            document.getElementById("btn-recuperar-todos").addEventListener("click", () => {
+                local.jugadores.forEach((j) => j.recuperacion());
+                visitante.jugadores.forEach((j) => j.recuperacion());
+                renderTodo();
+            });
+
+            document.getElementById("btn-plantillas").addEventListener("click", () => {
+                local.mostrarPlantilla();
+                visitante.mostrarPlantilla();
+            });
+
+            document.getElementById("form-jugador").addEventListener("submit", (evt) => {
+                evt.preventDefault();
+                const eq = document.getElementById("jug-equipo").value === "A" ? local : visitante;
+                const nombre = document.getElementById("jug-nombre").value.trim();
+                const posicion = document.getElementById("jug-posicion").value.trim();
+                const numero = Number(document.getElementById("jug-numero").value);
+                const puntuacion = Number(document.getElementById("jug-puntuacion").value);
+
+                const nuevo = new Jugador(nombre, posicion, numero, puntuacion);
+                if (eq.agregarJugador(nuevo)) {
+                    console.log(`Jugador ${nombre} (#${numero}) añadido a ${eq.nombre}.`);
+                    evt.target.reset();
+                    document.getElementById("jug-puntuacion").value = 85;
+                }
+                renderTodo();
+            });
+
+            renderTodo();
+        });
+    </script>
+</body>
+</html>
